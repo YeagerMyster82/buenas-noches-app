@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { NEUROESENCIA, isLessonFree } from "../../lib/courses";
+import { NEUROESENCIA } from "../../lib/courses";
 import styles from "./course.module.css";
 
 const NON_CURSO = ["/progreso", "/nino", "/ajustes", "/evaluar", "/mi-ruta"];
@@ -76,19 +76,10 @@ export default function NeuroEsenciaLayout({ children }) {
   const [openModules, setOpenModules] = useState(() =>
     Object.fromEntries(NEUROESENCIA.modules.map(m => [m.id, true]))
   );
-  const [hasAccess, setHasAccess] = useState(false);
 
   useEffect(() => {
     const email = sessionStorage.getItem("qk_email");
-    if (!email) { router.replace("/login"); return; }
-    fetch("/api/premium-access", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    })
-      .then(r => r.json())
-      .then(data => setHasAccess(data.neuroesencia || false))
-      .catch(() => {});
+    if (!email) { router.replace("/login"); }
   }, [router]);
 
   function toggleModule(id) {
@@ -138,22 +129,17 @@ export default function NeuroEsenciaLayout({ children }) {
                     </button>
                     {openModules[mod.id] && (
                       <ul className={styles.lessonList}>
-                        {mod.lessons.map(lesson => {
-                          const free = isLessonFree(lesson);
-                          const locked = !free && !hasAccess;
-                          return (
-                            <li key={lesson.slug}>
-                              <Link
-                                href={`/neuroesencia/${lesson.slug}`}
-                                className={`${styles.lessonLink} ${currentSlug === lesson.slug ? styles.lessonActive : ""} ${locked ? styles.lessonLocked : ""}`}
-                                onClick={() => setSidebarOpen(false)}
-                              >
-                                {locked && <span className={styles.lockIcon}>🔒</span>}
-                                {lesson.title}
-                              </Link>
-                            </li>
-                          );
-                        })}
+                        {mod.lessons.map(lesson => (
+                          <li key={lesson.slug}>
+                            <Link
+                              href={`/neuroesencia/${lesson.slug}`}
+                              className={`${styles.lessonLink} ${currentSlug === lesson.slug ? styles.lessonActive : ""}`}
+                              onClick={() => setSidebarOpen(false)}
+                            >
+                              {lesson.title}
+                            </Link>
+                          </li>
+                        ))}
                       </ul>
                     )}
                   </div>
