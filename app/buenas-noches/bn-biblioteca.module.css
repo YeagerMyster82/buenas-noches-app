@@ -1,0 +1,152 @@
+.page {
+  padding: 24px 0 40px;
+}
+
+.headerRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.heading {
+  font-family: var(--font-marca);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--tinta);
+  margin: 0;
+}
+
+.upgradeBanner {
+  background: var(--turquesa);
+  color: #fff;
+  text-decoration: none;
+  font-family: var(--font-marca);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.section {
+  margin-bottom: 32px;
+}
+
+.moduleHeading {
+  font-family: var(--font-marca);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--tinta-muted);
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 480px) {
+  .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition: box-shadow 0.15s;
+  cursor: default;
+}
+
+.cardLocked {
+  opacity: 0.75;
+}
+
+.thumb {
+  position: relative;
+  aspect-ratio: 16/9;
+  background: var(--bruma);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.playIcon {
+  font-size: 22px;
+  color: var(--tinta-muted);
+}
+
+.lockOverlay {
+  font-size: 22px;
+}
+
+.freePill {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: var(--turquesa);
+  color: #fff;
+  font-family: var(--font-marca);
+  font-weight: 700;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.cardBody {
+  padding: 10px 12px 14px;
+}
+
+.modLabel {
+  font-size: 10px;
+  font-family: var(--font-marca);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--tinta-muted);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.lessonTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tinta);
+  margin: 0 0 6px;
+  line-height: 1.4;
+}
+
+.lockLabel {
+  font-size: 10px;
+  font-family: var(--font-marca);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--tinta-muted);
+  background: var(--bruma);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.watchLabel {
+  font-size: 10px;
+  font-family: var(--font-marca);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--turquesa);
+}

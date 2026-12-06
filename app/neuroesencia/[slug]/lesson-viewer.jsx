@@ -73,8 +73,8 @@ export default function LessonViewer({ lesson, module: mod, prev, next }) {
   const [checked, setChecked] = useState(false);
 
   useEffect(() => {
-    // Free lessons (YouTube) skip the access check entirely
-    if (lesson.youtubeId) {
+    // Free lessons skip the access check entirely
+    if (lesson.youtubeId || lesson.free) {
       setHasAccess(true);
       setChecked(true);
       return;
@@ -89,7 +89,7 @@ export default function LessonViewer({ lesson, module: mod, prev, next }) {
       .then(r => r.json())
       .then(data => { setHasAccess(data.neuroesencia || false); setChecked(true); })
       .catch(() => setChecked(true));
-  }, [lesson.youtubeId, router]);
+  }, [lesson.youtubeId, lesson.free, router]);
 
   return (
     <article className={styles.article}>
@@ -97,7 +97,7 @@ export default function LessonViewer({ lesson, module: mod, prev, next }) {
       <span className={styles.moduleTag}>{mod.title}</span>
 
       {/* Free badge */}
-      {lesson.youtubeId && <span className={styles.freeBadge}>Gratis</span>}
+      {(lesson.youtubeId || lesson.free) && <span className={styles.freeBadge}>Gratis</span>}
 
       {/* Title */}
       <h1 className={styles.title}>{lesson.title}</h1>

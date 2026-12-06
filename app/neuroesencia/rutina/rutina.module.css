@@ -1,0 +1,318 @@
+.page {
+  min-height: calc(100vh - 48px - 60px);
+  background: var(--bruma);
+  padding: 24px 16px 48px;
+}
+
+.inner {
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: 20px;
+}
+
+.childName {
+  font-family: var(--font-marca);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--turquesa);
+  margin: 0 0 4px;
+}
+
+.heading {
+  font-family: var(--font-editorial);
+  font-size: 24px;
+  color: var(--tinta);
+  margin: 0 0 4px;
+  line-height: 1.3;
+}
+
+.sub {
+  font-family: var(--font-lectura);
+  font-size: 13px;
+  color: var(--tinta-muted);
+  margin: 0;
+  text-transform: capitalize;
+}
+
+/* Star progress */
+.starProgress {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.starDots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.starDot {
+  font-size: 24px;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+
+.starDotFilled {
+  transform: scale(1.1);
+}
+
+.starLabel {
+  font-family: var(--font-lectura);
+  font-size: 13px;
+  color: var(--tinta-muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Reward setup prompt */
+.rewardSetup {
+  display: block;
+  text-align: center;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1.5px dashed var(--line);
+  border-radius: 12px;
+  font-family: var(--font-lectura);
+  font-size: 14px;
+  color: var(--turquesa);
+  text-decoration: none;
+  margin-bottom: 16px;
+  transition: background 0.15s;
+}
+
+.rewardSetup:hover {
+  background: var(--bruma);
+}
+
+/* Checklist */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.exerciseRow {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+
+.exerciseRow:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.exerciseRowDone {
+  background: var(--turquesa-palido, #e8f8f5);
+  border-color: var(--turquesa);
+  opacity: 0.85;
+}
+
+.checkCircle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+  color: white;
+}
+
+.checkCircleDone {
+  background: var(--turquesa);
+  border-color: var(--turquesa);
+}
+
+.exerciseInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.exerciseTitle {
+  font-family: var(--font-lectura);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tinta);
+  margin: 0 0 2px;
+  line-height: 1.3;
+}
+
+.exerciseMeta {
+  font-family: var(--font-lectura);
+  font-size: 12px;
+  color: var(--tinta-muted);
+  margin: 0;
+}
+
+.doneLabel {
+  font-family: var(--font-marca);
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--turquesa);
+  flex-shrink: 0;
+}
+
+/* All done */
+.allDoneCard {
+  background: linear-gradient(135deg, #e8f8f5 0%, #d4f1e8 100%);
+  border: 1px solid var(--turquesa);
+  border-radius: 14px;
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.allDoneTitle {
+  font-family: var(--font-marca);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--tinta);
+  margin: 0 0 4px;
+}
+
+.allDoneSub {
+  font-family: var(--font-lectura);
+  font-size: 13px;
+  color: var(--tinta-muted);
+  margin: 0;
+}
+
+/* Celebration banners */
+.starBanner {
+  background: linear-gradient(135deg, var(--turquesa) 0%, #2ecc71 100%);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 20px;
+  animation: slideDown 0.4s ease;
+}
+
+.starEmoji {
+  font-size: 48px;
+  margin-bottom: 10px;
+}
+
+.starTitle {
+  font-family: var(--font-marca);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--tinta);
+  margin: 0 0 4px;
+}
+
+.starSub {
+  font-family: var(--font-lectura);
+  font-size: 14px;
+  color: var(--tinta);
+  opacity: 0.85;
+  margin: 0;
+}
+
+.rewardBanner {
+  background: #fff9e6;
+  border: 2px solid #ffc107;
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 20px;
+  animation: slideDown 0.4s ease;
+}
+
+.rewardEmoji {
+  font-size: 56px;
+  margin-bottom: 12px;
+}
+
+.rewardTitle {
+  font-family: var(--font-marca);
+  font-weight: 700;
+  font-size: 22px;
+  color: #856404;
+  margin: 0 0 6px;
+}
+
+.rewardSub {
+  font-family: var(--font-lectura);
+  font-size: 14px;
+  color: #856404;
+  margin: 0;
+}
+
+/* Footer */
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.btnOutline {
+  display: block;
+  text-align: center;
+  padding: 14px;
+  border-radius: 50px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  font-family: var(--font-marca);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  color: var(--tinta);
+  text-decoration: none;
+  transition: all 0.15s;
+}
+
+.btnOutline:hover {
+  border-color: var(--turquesa);
+  color: var(--turquesa);
+}
+
+.btnPrimary {
+  display: block;
+  text-align: center;
+  padding: 16px;
+  border-radius: 50px;
+  background: var(--turquesa);
+  font-family: var(--font-marca);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--tinta);
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+
+.btnPrimary:hover { opacity: 0.85; }
+
+/* Empty state */
+.empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--tinta-muted);
+  font-family: var(--font-lectura);
+  font-size: 15px;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

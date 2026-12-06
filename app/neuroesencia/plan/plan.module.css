@@ -1,0 +1,468 @@
+.page {
+  min-height: calc(100vh - 48px - 60px);
+  background: var(--bruma);
+  padding: 24px 16px 48px;
+}
+
+.inner {
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+/* Header */
+.header {
+  margin-bottom: 24px;
+}
+
+.childName {
+  font-family: var(--font-marca);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--turquesa);
+  margin: 0 0 6px;
+}
+
+.heading {
+  font-family: var(--font-editorial);
+  font-size: 24px;
+  color: var(--tinta);
+  margin: 0 0 8px;
+  line-height: 1.3;
+}
+
+.sub {
+  font-family: var(--font-lectura);
+  font-size: 14px;
+  color: var(--tinta-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Steps list */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.stepCard {
+  background: var(--surface);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  text-decoration: none;
+  transition: box-shadow 0.15s;
+}
+
+.stepCard:hover {
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+}
+
+.stepCardDone {
+  opacity: 0.6;
+}
+
+.stepNumber {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bruma);
+  border: 1.5px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-marca);
+  font-size: 12px;
+  color: var(--tinta-muted);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.stepNumberDone {
+  background: var(--turquesa);
+  border-color: var(--turquesa);
+  color: var(--tinta);
+}
+
+.stepContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.stepTitle {
+  font-family: var(--font-marca);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--tinta);
+  margin: 0 0 3px;
+}
+
+.stepSub {
+  font-family: var(--font-lectura);
+  font-size: 13px;
+  color: var(--tinta-muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.stepArrow {
+  font-size: 18px;
+  color: var(--tinta-muted);
+  flex-shrink: 0;
+  align-self: center;
+}
+
+/* Reflex section cards */
+.reflexSection {
+  margin-bottom: 24px;
+}
+
+.reflexLabel {
+  font-family: var(--font-marca);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--tinta-subtle);
+  margin-bottom: 10px;
+}
+
+.reflexCard {
+  background: var(--surface);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.reflexCardHeader {
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.reflexBadge {
+  font-family: var(--font-marca);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: var(--turquesa);
+  background: var(--turquesa-palido, #e8f8f5);
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.reflexTitle {
+  font-family: var(--font-marca);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--tinta);
+  margin: 0;
+}
+
+.reflexBody {
+  padding: 0;
+}
+
+/* Reflex check steps */
+.checkStep {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.checkStep:last-child {
+  border-bottom: none;
+}
+
+.checkStep:hover {
+  background: var(--bruma);
+}
+
+.checkStepIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--bruma);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--turquesa);
+}
+
+.checkStepText {
+  flex: 1;
+}
+
+.checkStepTitle {
+  font-family: var(--font-lectura);
+  font-size: 14px;
+  color: var(--tinta);
+  margin: 0 0 2px;
+}
+
+.checkStepSub {
+  font-family: var(--font-lectura);
+  font-size: 12px;
+  color: var(--tinta-muted);
+  margin: 0;
+}
+
+.checkStepDone {
+  color: var(--turquesa);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+/* Reflex result buttons */
+.resultButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  padding: 14px 18px;
+}
+
+.resultBtn {
+  padding: 10px 8px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: transparent;
+  font-family: var(--font-marca);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-align: center;
+  color: var(--tinta-muted);
+  cursor: pointer;
+  transition: all 0.15s;
+  line-height: 1.3;
+}
+
+.resultBtnActive {
+  border-color: var(--turquesa);
+  background: var(--turquesa-palido, #e8f8f5);
+  color: var(--tinta);
+}
+
+.resultBtnPositive.resultBtnActive {
+  border-color: #e63946;
+  background: #fef0f0;
+  color: #e63946;
+}
+
+.resultBtnNegative.resultBtnActive {
+  border-color: #2ecc71;
+  background: #f0faf4;
+  color: #1a9050;
+}
+
+/* Exercise assignment */
+.exerciseCard {
+  background: var(--surface);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin-bottom: 12px;
+}
+
+.exerciseTitle {
+  font-family: var(--font-marca);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--tinta);
+  margin: 0 0 8px;
+}
+
+.exerciseDesc {
+  font-family: var(--font-lectura);
+  font-size: 14px;
+  color: var(--tinta-muted);
+  line-height: 1.6;
+  margin: 0 0 12px;
+}
+
+.exerciseMeta {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.exerciseTag {
+  font-family: var(--font-marca);
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: var(--tinta-muted);
+  background: var(--bruma);
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+}
+
+/* Rating stars */
+.ratingSection {
+  background: var(--surface);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin-bottom: 12px;
+}
+
+.ratingTitle {
+  font-family: var(--font-marca);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  color: var(--tinta);
+  margin: 0 0 14px;
+}
+
+.ratingRow {
+  margin-bottom: 16px;
+}
+
+.ratingLabel {
+  font-family: var(--font-lectura);
+  font-size: 13px;
+  color: var(--tinta-muted);
+  margin-bottom: 8px;
+}
+
+.ratingBtns {
+  display: flex;
+  gap: 8px;
+}
+
+.ratingBtn {
+  flex: 1;
+  padding: 10px 6px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: transparent;
+  font-family: var(--font-lectura);
+  font-size: 12px;
+  color: var(--tinta-muted);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+  line-height: 1.3;
+}
+
+.ratingBtnActive {
+  border-color: var(--turquesa);
+  background: var(--turquesa-palido, #e8f8f5);
+  color: var(--tinta);
+}
+
+/* CTA bar */
+.ctaBar {
+  margin-top: 24px;
+}
+
+.btnPrimary {
+  width: 100%;
+  padding: 16px;
+  background: var(--turquesa);
+  color: var(--tinta);
+  border: none;
+  border-radius: 50px;
+  font-family: var(--font-marca);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  text-align: center;
+  display: block;
+  text-decoration: none;
+}
+
+.btnPrimary:hover { opacity: 0.85; }
+.btnPrimary:disabled { opacity: 0.4; cursor: default; }
+
+.btnSecondary {
+  display: block;
+  text-align: center;
+  margin-top: 12px;
+  font-family: var(--font-lectura);
+  font-size: 14px;
+  color: var(--tinta-muted);
+  cursor: pointer;
+  background: none;
+  border: none;
+  text-decoration: underline;
+  width: 100%;
+}
+
+/* Star celebration */
+.starBanner {
+  background: linear-gradient(135deg, var(--turquesa) 0%, #2ecc71 100%);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.starEmoji {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.starTitle {
+  font-family: var(--font-marca);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--tinta);
+  margin: 0 0 6px;
+}
+
+.starSub {
+  font-family: var(--font-lectura);
+  font-size: 14px;
+  color: var(--tinta);
+  opacity: 0.85;
+  margin: 0;
+}
+
+/* Reward earned */
+.rewardBanner {
+  background: #fff3cd;
+  border: 2px solid #ffc107;
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.rewardTitle {
+  font-family: var(--font-marca);
+  font-weight: 700;
+  font-size: 20px;
+  color: #856404;
+  margin: 0 0 8px;
+}
+
+.rewardSub {
+  font-family: var(--font-lectura);
+  font-size: 14px;
+  color: #856404;
+  margin: 0;
+}
+
+/* Loading / empty state */
+.empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--tinta-muted);
+  font-family: var(--font-lectura);
+  font-size: 15px;
+}

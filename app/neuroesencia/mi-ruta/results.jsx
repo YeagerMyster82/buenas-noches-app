@@ -171,8 +171,8 @@ export default function ResultsPage() {
           </div>
         )}
 
-        <Link href="/neuroesencia/evaluar" className={styles.saveProgressBtn}>
-          Guardar progreso para tu hijo →
+        <Link href="/neuroesencia/plan" className={styles.btnPrimary} style={{ display: "block", textAlign: "center", marginTop: 20, textDecoration: "none" }}>
+          Ver mi plan de acción →
         </Link>
 
         <button className={styles.editLink} onClick={handleEdit}>Editar mis respuestas</button>
