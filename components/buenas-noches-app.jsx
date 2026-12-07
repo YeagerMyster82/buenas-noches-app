@@ -1317,13 +1317,19 @@ function makeLogsFromSavedData(logs = []) {
   }));
 }
 
-export default function BuenasNochesApp() {
+export default function BuenasNochesApp({ initialEmail } = {}) {
   const [state, setState] = useState(() => {
     if (typeof window === "undefined") return initialState;
     try {
       const raw = window.localStorage.getItem(storageKey);
-      if (raw) return { ...initialState, ...JSON.parse(raw) };
+      const saved = raw ? { ...initialState, ...JSON.parse(raw) } : { ...initialState };
+      if (initialEmail) {
+        saved.verifiedEmail = initialEmail;
+        saved.accessStatus = "granted";
+      }
+      return saved;
     } catch {}
+    if (initialEmail) return { ...initialState, verifiedEmail: initialEmail, accessStatus: "granted" };
     return initialState;
   });
   const [autoVerifyAttempted, setAutoVerifyAttempted] = useState(false);

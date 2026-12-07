@@ -1,5 +1,5 @@
-import BuenasNochesApp from "../components/buenas-noches-app";
+import BnAuthGate from "../components/bn-auth-gate";
 
 export default function HomePage() {
-  return <BuenasNochesApp />;
+  return <BnAuthGate />;
 }
