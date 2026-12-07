@@ -161,18 +161,8 @@ export default function BnAuthGate() {
       // Account exists but unconfirmed
       setStep("password");
     } else {
-      // No account — verify they have a purchase before letting them create one
-      const res = await fetch("/api/check-purchase", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: normalized }),
-      });
-      const data = await res.json();
-      if (data.hasAccess) {
-        setStep("setup");
-      } else {
-        setError("No encontramos una compra para este correo. Si acabas de comprar, espera unos minutos e intenta de nuevo.");
-      }
+      // No account yet — go to setup (server will verify purchase)
+      setStep("setup");
     }
   }
 
@@ -189,27 +179,44 @@ export default function BnAuthGate() {
     if (err) setError("Correo o contraseña incorrectos.");
   }
 
-  // Step 2b: first-time — create account
+  // Step 2b: first-time — create account via server (auto-confirmed, no email verification)
   async function handleSetup(e) {
     e.preventDefault();
     reset();
     if (password.length < 6) { setError("La contraseña debe tener al menos 6 caracteres."); return; }
     if (password !== confirmPw) { setError("Las contraseñas no coinciden."); return; }
     setBusy(true);
-    const { error: err } = await supabase.auth.signUp({
+
+    // Create account server-side with email_confirm:true
+    const res = await fetch("/api/auth/create-account", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      setBusy(false);
+      if (res.status === 409) {
+        // Account already exists — just sign them in
+        setStep("password");
+        setPassword("");
+        setConfirmPw("");
+        setError(data.error);
+      } else {
+        setError(data.error || "Ocurrió un error. Intenta de nuevo.");
+      }
+      return;
+    }
+
+    // Auto sign-in immediately
+    const { error: signInErr } = await supabase.auth.signInWithPassword({
       email: email.trim().toLowerCase(),
       password,
-      options: { emailRedirectTo: window.location.origin },
     });
     setBusy(false);
-    if (err) {
-      setError(err.message);
-    } else {
-      setMsg("¡Listo! Revisa tu email para confirmar tu cuenta, luego regresa aquí e inicia sesión.");
-      setStep("email");
-      setPassword("");
-      setConfirmPw("");
-    }
+    if (signInErr) setError("Cuenta creada. Ahora inicia sesión con tu contraseña.");
+    // onAuthStateChange listener will set step to "done"
   }
 
   // Forgot password
