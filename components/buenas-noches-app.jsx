@@ -14,6 +14,7 @@ if (typeof window !== "undefined") {
 }
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { getSupabaseBrowserClient } from "../lib/supabase-client";
 import {
   getProfileMap,
   getQuestions,
@@ -1327,10 +1328,23 @@ export default function BuenasNochesApp() {
     return initialState;
   });
   const [autoVerifyAttempted, setAutoVerifyAttempted] = useState(false);
+  const [silentRestoreDone, setSilentRestoreDone] = useState(false);
   const lastPremiumRefreshAttemptRef = useRef(0);
   const [adminVisible, setAdminVisible] = useState(false);
   const [unreadReplies, setUnreadReplies] = useState(0);
   const lastSeenContactRef = useRef(0);
+
+  async function getAuthHeaders() {
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { data } = await supabase.auth.getSession();
+      const token = data?.session?.access_token;
+      if (token) {
+        return { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
+      }
+    } catch {}
+    return { "Content-Type": "application/json" };
+  }
 
   useEffect(() => {
     window.localStorage.setItem(storageKey, JSON.stringify(state));
@@ -1340,6 +1354,71 @@ export default function BuenasNochesApp() {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
+  }, []);
+
+  // Silently restore account from Supabase session on first open when no children loaded
+  useEffect(() => {
+    if (silentRestoreDone || state.children.length) return;
+    setSilentRestoreDone(true);
+
+    (async () => {
+      try {
+        const supabase = getSupabaseBrowserClient();
+        const { data } = await supabase.auth.getSession();
+        const token = data?.session?.access_token;
+        const sessionEmail = data?.session?.user?.email?.trim().toLowerCase();
+        if (!token || !sessionEmail) return;
+
+        const response = await fetch("/api/member-data", {
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        });
+        if (!response.ok) return;
+        const restoredData = await response.json();
+
+        const rawNightlyLogs = restoredData.nightlyLogs || [];
+        const hasChildScopedLogs = rawNightlyLogs.some((log) => log.child_id);
+        const logsByChildId = new Map();
+        rawNightlyLogs.forEach((log) => {
+          const key = log.child_id || "";
+          if (!logsByChildId.has(key)) logsByChildId.set(key, []);
+          logsByChildId.get(key).push(log);
+        });
+        const legacySavedLogs = makeLogsFromSavedData(hasChildScopedLogs ? logsByChildId.get("") || [] : rawNightlyLogs);
+        const savedChildren = collapseLegacySavedChildren(
+          (restoredData.quizResults || []).map(makeChildFromSavedQuiz).filter((child) => child.primaryProfile)
+        );
+        if (!savedChildren.length) return;
+
+        const premiumCheck = await checkPremiumAccessForEmail(sessionEmail, { silent: true });
+        const restoredChildren = savedChildren.map((child, index) => ({
+          ...child,
+          logs: makeLogsFromSavedData(logsByChildId.get(child.id) || (index === 0 ? legacySavedLogs : [])),
+        }));
+        const savedParentName =
+          (restoredData.quizResults || []).map((r) => (Array.isArray(r.answers) ? "" : r.answers?.parentName || "")).find(Boolean) || "";
+
+        setState((current) => {
+          if (current.children.length) return current; // avoid overwrite if user already has children
+          return {
+            ...current,
+            parentName: current.parentName || savedParentName,
+            parentEmail: sessionEmail,
+            purchaseEmail: sessionEmail,
+            verifiedEmail: premiumCheck?.hasAccess ? sessionEmail : current.verifiedEmail,
+            accessStatus: premiumCheck?.hasAccess ? "granted" : "not_found",
+            premiumAccess: premiumCheck?.hasAccess ? premiumCheck.payload : null,
+            parentProfileSaved: true,
+            children: restoredChildren,
+            activeChildId: restoredChildren[0]?.id || "",
+            expandedChildId: restoredChildren[0]?.id || "",
+            accountLookupOpen: false,
+          };
+        });
+      } catch {
+        // silent — no error shown to user
+      }
+    })();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -1448,21 +1527,22 @@ export default function BuenasNochesApp() {
     const email = state.verifiedEmail || state.parentEmail || state.purchaseEmail;
     if (!email) return;
 
-    function checkUnread() {
-      fetch(`/api/support-message?email=${encodeURIComponent(email)}`)
-        .then((r) => r.json())
-        .then((payload) => {
-          const messages = payload.messages || [];
-          const count = messages.reduce((n, thread) => {
-            const adminReplies = (thread.replies || []).filter((r) => r.sender === "admin");
-            const latestAdmin = adminReplies[adminReplies.length - 1];
-            if (!latestAdmin) return n;
-            const replyTime = new Date(latestAdmin.created_at).getTime();
-            return replyTime > lastSeenContactRef.current ? n + 1 : n;
-          }, 0);
-          setUnreadReplies(count);
-        })
-        .catch(() => {});
+    async function checkUnread() {
+      try {
+        const authHeaders = await getAuthHeaders();
+        const r = await fetch("/api/support-message", { headers: authHeaders });
+        if (!r.ok) return;
+        const payload = await r.json();
+        const messages = payload.messages || [];
+        const count = messages.reduce((n, thread) => {
+          const adminReplies = (thread.replies || []).filter((r) => r.sender === "admin");
+          const latestAdmin = adminReplies[adminReplies.length - 1];
+          if (!latestAdmin) return n;
+          const replyTime = new Date(latestAdmin.created_at).getTime();
+          return replyTime > lastSeenContactRef.current ? n + 1 : n;
+        }, 0);
+        setUnreadReplies(count);
+      } catch {}
     }
 
     checkUnread();
@@ -1867,7 +1947,8 @@ export default function BuenasNochesApp() {
     }));
 
     try {
-      const response = await fetch(`/api/member-data?email=${encodeURIComponent(email)}`);
+      const authHeaders = await getAuthHeaders();
+      const response = await fetch("/api/member-data", { headers: authHeaders });
       const data = await response.json();
       if (!response.ok) {
         throw new Error(data.error || "No pude buscar tu cuenta en este momento.");
@@ -2017,9 +2098,7 @@ export default function BuenasNochesApp() {
       try {
         const saveResponse = await fetch("/api/member-data", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: await getAuthHeaders(),
           body: JSON.stringify({
             type: "quiz_result",
             email: profileSaveEmail,
@@ -2104,9 +2183,7 @@ export default function BuenasNochesApp() {
       try {
         await fetch("/api/member-data", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: await getAuthHeaders(),
           body: JSON.stringify({
             type: "update_child_profile",
             email,
@@ -2132,9 +2209,7 @@ export default function BuenasNochesApp() {
       try {
         const response = await fetch("/api/member-data", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: await getAuthHeaders(),
           body: JSON.stringify({
             type: "delete_child_profile",
             email,
@@ -2228,9 +2303,7 @@ export default function BuenasNochesApp() {
       try {
         const response = await fetch("/api/member-data", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: await getAuthHeaders(),
           body: JSON.stringify({
             type: "daily_plan",
             email: state.verifiedEmail,
@@ -2371,9 +2444,7 @@ export default function BuenasNochesApp() {
       try {
         const response = await fetch("/api/member-data", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: await getAuthHeaders(),
           body: JSON.stringify({
             type: "nightly_log",
             email: state.verifiedEmail,
@@ -2477,9 +2548,7 @@ export default function BuenasNochesApp() {
       try {
         await fetch("/api/member-data", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: await getAuthHeaders(),
           body: JSON.stringify({
             type: "nightly_log",
             email,
@@ -2589,9 +2658,7 @@ export default function BuenasNochesApp() {
       try {
         const response = await fetch("/api/member-data", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: await getAuthHeaders(),
           body: JSON.stringify({
             type: "nightly_log",
             email: state.verifiedEmail,
@@ -2662,9 +2729,7 @@ export default function BuenasNochesApp() {
       try {
         const response = await fetch("/api/member-data", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: await getAuthHeaders(),
           body: JSON.stringify({
             type: "nightly_log",
             email,
@@ -2775,9 +2840,7 @@ export default function BuenasNochesApp() {
       try {
         await fetch("/api/member-data", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: await getAuthHeaders(),
           body: JSON.stringify({
             type: "update_night_wakings",
             email: state.verifiedEmail,
@@ -7159,12 +7222,12 @@ function ContactSection({ strings, language, activeChild, parentName, parentEmai
     if (!emailForInbox) return undefined;
 
     async function loadMessages() {
-      fetch(`/api/support-message?email=${encodeURIComponent(emailForInbox)}`)
-        .then((response) => response.json())
-        .then((payload) => {
-          if (active) setMessages(payload.messages || []);
-        })
-        .catch(() => undefined);
+      try {
+        const authHeaders = await getAuthHeaders();
+        const response = await fetch("/api/support-message", { headers: authHeaders });
+        const payload = await response.json();
+        if (active) setMessages(payload.messages || []);
+      } catch {}
     }
 
     loadMessages();
@@ -7185,9 +7248,7 @@ function ContactSection({ strings, language, activeChild, parentName, parentEmai
     try {
       const response = await fetch("/api/support-message", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: await getAuthHeaders(),
         body: JSON.stringify({
           parentName,
           email: emailToSend.trim().toLowerCase(),
@@ -7217,9 +7278,7 @@ function ContactSection({ strings, language, activeChild, parentName, parentEmai
     try {
       const response = await fetch("/api/support-message", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: await getAuthHeaders(),
         body: JSON.stringify({
           type: "reply",
           messageId,

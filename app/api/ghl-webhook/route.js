@@ -44,9 +44,13 @@ function resolveAccessKey(products = []) {
 }
 
 export async function POST(req) {
-  // Optional: verify shared secret sent as a header or query param from GHL
+  // Require the secret — reject ALL requests when it isn't configured
+  if (!GHL_WEBHOOK_SECRET) {
+    console.error("GHL webhook: GHL_WEBHOOK_SECRET is not set — rejecting request");
+    return new Response("Webhook not configured", { status: 503 });
+  }
   const secret = req.headers.get("x-ghl-secret") || new URL(req.url).searchParams.get("secret");
-  if (GHL_WEBHOOK_SECRET && secret !== GHL_WEBHOOK_SECRET) {
+  if (secret !== GHL_WEBHOOK_SECRET) {
     console.error("GHL webhook: invalid secret");
     return new Response("Unauthorized", { status: 401 });
   }

@@ -7,13 +7,12 @@ import {
   updateNightWakings,
   updateQuizProfile,
 } from "../../../lib/member-data";
+import { getAuthEmail } from "../../../lib/auth-server";
 
 export async function GET(request) {
-  const { searchParams } = new URL(request.url);
-  const email = searchParams.get("email")?.trim().toLowerCase();
-
+  const email = await getAuthEmail(request);
   if (!email) {
-    return Response.json({ error: "Missing email" }, { status: 400 });
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const data = await getMemberData(email);
@@ -21,11 +20,14 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const payload = await request.json();
-  const email = payload.email?.trim().toLowerCase();
+  const email = await getAuthEmail(request);
+  if (!email) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
-  if (!email || !payload.type) {
-    return Response.json({ error: "Missing email or type" }, { status: 400 });
+  const payload = await request.json();
+  if (!payload.type) {
+    return Response.json({ error: "Missing type" }, { status: 400 });
   }
 
   if (payload.type === "quiz_result") {

@@ -1,13 +1,12 @@
 import { listSupportMessagesForEmail, saveSupportMessage, saveSupportReply } from "../../../lib/community-data";
 import { notifyAdmins } from "../../../lib/push-notifications";
 import { sendAdminEmail } from "../../../lib/email";
+import { getAuthEmail } from "../../../lib/auth-server";
 
 export async function GET(request) {
-  const { searchParams } = new URL(request.url);
-  const email = searchParams.get("email");
-
+  const email = await getAuthEmail(request);
   if (!email) {
-    return Response.json({ messages: [] });
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
